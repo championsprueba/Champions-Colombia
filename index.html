@@ -1,0 +1,884 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAMPIONS</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#000;
+ min-height:100vh;
+ overflow:hidden;
+ font-family:Arial,sans-serif;
+ color:white
+}
+
+#fondo{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ z-index:-2
+}
+
+.champions{
+ position:fixed;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ font-size:85px;
+ font-family:'Santa and Christmas',cursive;
+ animation:aparecer 3s forwards;
+ z-index:10
+}
+
+@keyframes aparecer{
+ from{opacity:0}
+ to{opacity:1}
+}
+
+.champions.acercar{animation:zoom 1.67s forwards}
+
+@keyframes zoom{
+ to{
+  transform:translate(-50%,-50%) scale(15);
+  opacity:0
+ }
+}
+
+/* PANTALLA PRINCIPAL */
+#contenido{
+ display:none;
+ position:relative;
+ min-height:100vh;
+ align-items:center;
+ justify-content:space-around;
+ gap:50px;
+ padding:30px
+}
+
+#introducir{width:350px;text-align:center}
+#introducir h2{margin-bottom:25px;font-size:27px}
+.barra-codigo{position:relative}
+
+#codigo{
+ width:100%;
+ padding:17px;
+ border-radius:30px;
+ border:2px solid white;
+ background:rgba(0,0,0,.7);
+ color:white;
+ font-size:17px;
+ outline:none
+}
+
+#codigo::placeholder{color:#aaa}
+
+.badges{
+ position:absolute;
+ right:-22px;
+ top:calc(50%);
+ transform:translateY(-50%)
+}
+
+.numeroCromo{
+ display:none;
+ width:43px;
+ height:43px;
+ background:black;
+ color:white;
+ border-radius:50%;
+ align-items:center;
+ justify-content:center;
+ font-size:22px;
+ cursor:pointer;
+ border:2px solid white
+}
+
+#introducir button{
+ margin-top:25px;
+ padding:13px 35px;
+ border:none;
+ border-radius:25px;
+ cursor:pointer;
+ font-weight:bold
+}
+
+/* PORTADA */
+#album{
+ width:350px;
+ max-width:42%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ position:relative;
+ cursor:pointer;
+ transform:perspective(1000px) rotateY(-7deg) rotateZ(-1deg)
+}
+
+#album h1{
+ color:black;
+ background:white;
+ padding:12px 38px;
+ border-radius:30px;
+ font-size:27px;
+ margin-bottom:35px
+}
+
+.libro{
+ position:relative;
+ width:100%;
+ height:430px;
+ padding-left:15px;
+ background:#161616;
+ border-radius:5px 12px 12px 5px;
+ box-shadow:10px 12px 25px rgba(0,0,0,.65)
+}
+
+.libro::before{
+ content:"";
+ position:absolute;
+ left:0;
+ top:0;
+ height:100%;
+ width:15px;
+ background:linear-gradient(90deg,#080808,#444)
+}
+
+.portada{
+ position:relative;
+ height:100%;
+ width:100%;
+ overflow:hidden;
+ background:white;
+ border:2px solid #ddd;
+ border-radius:2px 12px 12px 2px
+}
+
+.lateral{
+ position:absolute;
+ top:0;
+ height:100%;
+ width:32%;
+ overflow:hidden
+}
+
+.lateral.izquierda{left:0}
+.lateral.derecha{right:0;transform:scaleX(-1)}
+
+.figura{position:absolute;width:100%;height:100%}
+.f1{background:#0055a4;clip-path:polygon(0 0,100% 0,0 35%)}
+.f2{background:#ffdf00;clip-path:polygon(0 35%,100% 0,100% 40%,0 65%)}
+.f3{background:#e32636;clip-path:polygon(0 65%,100% 40%,100% 70%,0 100%)}
+.f4{background:#009b55;clip-path:polygon(0 100%,100% 70%,100% 100%)}
+.f5{background:#702082;clip-path:polygon(65% 0,100% 0,100% 100%,65% 100%)}
+
+.centro{
+ position:absolute;
+ top:0;
+ left:19%;
+ width:62%;
+ height:100%;
+ background:white;
+ clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%)
+}
+
+.progreso{
+ position:absolute;
+ right:-24px;
+ bottom:17%;
+ background:black;
+ padding:12px 25px;
+ border-radius:30px;
+ font-size:22px;
+ z-index:4
+}
+
+/* ÁLBUM ABIERTO */
+#albumAbierto{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:30;
+ background:rgba(0,0,0,.93);
+ align-items:center;
+ justify-content:center;
+ padding:55px 35px 25px
+}
+
+#cerrarAlbum{
+ position:absolute;
+ top:12px;
+ right:25px;
+ font-size:42px;
+ color:white;
+ background:none;
+ border:none;
+ cursor:pointer;
+ z-index:40
+}
+
+.doblePagina{
+ position:relative;
+ width:min(1100px,92vw);
+ height:min(680px,calc(100dvh - 100px));
+ filter:drop-shadow(0 20px 25px rgba(0,0,0,.7))
+}
+
+.hoja{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ display:none
+}
+
+.hoja.activa{display:flex}
+
+.pagina{
+ position:relative;
+ width:50%;
+ height:100%;
+ overflow:hidden;
+ background-repeat:no-repeat;
+ background-size:200% 100%
+}
+
+#hoja1 .pagina.izquierda{
+ background-image:url("./hojas.jpg");
+ background-position:left center
+}
+
+#hoja1 .pagina.derecha{
+ background-image:url("./hojas.jpg");
+ background-position:right center
+}
+
+#hoja2 .pagina.izquierda{
+ background-image:url("./hojas2.jpg");
+ background-position:left center
+}
+
+#hoja2 .pagina.derecha{
+ background-image:url("./hojas2.jpg");
+ background-position:right center
+}
+
+.pagina.izquierda{border-radius:12px 0 0 12px}
+.pagina.derecha{border-radius:0 12px 12px 0}
+
+.doblePagina::before{
+ content:"";
+ position:absolute;
+ z-index:5;
+ left:50%;
+ top:0;
+ transform:translateX(-50%);
+ width:20px;
+ height:100%;
+ background:linear-gradient(to right,rgba(0,0,0,.28),rgba(255,255,255,.25),rgba(0,0,0,.3));
+ pointer-events:none
+}
+
+/* CUADROS */
+.cromosPagina{
+ position:absolute;
+ top:20px;
+ bottom:20px;
+ left:0;
+ width:100%;
+ display:grid;
+ grid-template-rows:minmax(0,1fr) 3cm minmax(0,1fr);
+ justify-items:center;
+ align-items:center;
+ z-index:3;
+ padding:0 5px
+}
+
+.espacioCromo{
+ position:relative;
+ grid-row:1;
+ width:90%;
+ max-height:100%;
+ aspect-ratio:16/9;
+ height:auto;
+ align-self:center;
+ justify-self:center;
+ border:3px solid white;
+ border-radius:5px;
+ background:rgba(255,255,255,.18);
+ box-shadow:0 4px 15px rgba(0,0,0,.3);
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden
+}
+
+.espacioCromo:nth-child(2){grid-row:3}
+
+.espacioCromo img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ object-position:center;
+ display:none
+}
+
+/* CROMO 1, 4 Y 5 */
+#imagenPegada1,
+#imagenPegada4{
+ object-fit:cover;
+ object-position:center;
+}
+
+#imagenPegada5{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:fill !important;
+  object-position:center !important;
+  transform:none !important;
+}
+
+/* CROMO 2 */
+#imagenPegada2{
+ object-fit:cover !important;
+ object-position:center;
+ transform:scale(1.02);
+}
+
+/* CROMO 3 */
+#imagenPegada3{
+ object-fit:cover !important;
+ object-position:center;
+ transform:scale(1.06);
+}
+/* CROMO 6 */
+#imagenPegada6{
+ width:100% !important;
+ height:100% !important;
+ object-fit:contain !important;
+ object-position:center !important;
+ transform:none !important;
+}
+.avisoPegado{
+ position:absolute;
+ right:5px;
+ top:5px;
+ width:34px;
+ height:34px;
+ background:black;
+ color:white;
+ border:2px solid white;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:22px;
+ font-weight:bold;
+ z-index:5
+}
+
+.numeroPagina{
+ position:absolute;
+ bottom:15px;
+ right:20px;
+ color:white;
+ text-shadow:0 2px 5px black;
+ font-size:15px
+}
+
+.flechaPagina{
+ position:absolute;
+ top:50%;
+ transform:translateY(-50%);
+ z-index:15;
+ width:48px;
+ height:65px;
+ border:2px solid white;
+ border-radius:12px;
+ background:rgba(0,0,0,.65);
+ color:white;
+ font-size:38px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center
+}
+
+#flechaDerecha{right:-24px}
+#flechaIzquierda{left:-24px;display:none}
+
+/* RECLAMAR */
+#ventanaCacao{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.85);
+ z-index:50;
+ align-items:center;
+ justify-content:center
+}
+
+.cajaCacao{
+ background:#6F4E37;
+ padding:30px;
+ border-radius:15px;
+ text-align:center;
+ max-width:90%
+}
+
+.cajaCacao img{
+ display:block;
+ width:400px;
+ max-width:100%;
+ aspect-ratio:16/9;
+ object-fit:contain;
+ margin:25px auto
+}
+
+.cajaCacao button{
+ padding:12px 30px;
+ border:none;
+ border-radius:20px;
+ cursor:pointer;
+ margin:8px
+}
+
+#siguientePendiente{display:none;margin-top:12px}
+
+/* LOGROS */
+#pestanaLogro{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:60;
+ background:rgba(0,0,0,.9);
+ align-items:center;
+ justify-content:center
+}
+
+.contenedorLogro{
+ display:flex;
+ align-items:center;
+ gap:30px;
+ background:#6F4E37;
+ padding:35px;
+ border-radius:20px
+}
+
+.contenedorLogro img{
+ width:350px;
+ max-width:45vw;
+ aspect-ratio:16/9;
+ object-fit:contain
+}
+
+.cerrarLogro{
+ position:absolute;
+ top:20px;
+ right:30px;
+ font-size:40px;
+ cursor:pointer
+}
+
+/* CELULAR */
+@media(max-width:650px){
+ body{overflow-x:hidden;overflow-y:auto}
+
+ #contenido{
+  display:none;
+  min-height:100vh;
+  min-height:100svh;
+  height:auto;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:center;
+  gap:0;
+  padding:0
+ }
+
+ #introducir{
+  width:85%;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center
+ }
+
+ #introducir h2{margin-bottom:25px;font-size:25px}
+ .barra-codigo{width:100%}
+
+ #album{
+  width:220px;
+  max-width:65%;
+  margin:0 auto;
+  padding-top:35px;
+  padding-bottom:60px
+ }
+
+ #album h1{margin-bottom:15px;font-size:20px}
+ .libro{height:270px}
+ .champions{font-size:55px}
+
+ #albumAbierto{padding:48px 8px 12px}
+ .doblePagina{width:96vw;height:65vh}
+
+ .cromosPagina{
+  top:18px;
+  bottom:18px;
+  grid-template-rows:minmax(0,1fr) 3cm minmax(0,1fr)
+ }
+
+ .espacioCromo{width:79%;border-width:2px}
+
+ .flechaPagina{width:35px;height:50px;font-size:28px}
+ #flechaDerecha{right:-8px}
+ #flechaIzquierda{left:-8px}
+
+ .contenedorLogro{flex-direction:column}
+ .contenedorLogro img{max-width:75vw}
+}
+/* AJUSTE ANCHO CROMO 5 */
+.cuadroCromo5{
+ width:98% !important;
+ aspect-ratio:3/2 !important;
+}
+
+#imagenPegada6{
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:fill !important;
+  object-position:center !important;
+  transform:none !important;
+}
+</style>
+</head>
+
+<body>
+
+<video id="fondo" autoplay muted loop playsinline>
+ <source src="fondo.mp4" type="video/mp4">
+</video>
+
+<div class="champions">CHAMPIONS</div>
+
+<div id="contenido">
+ <div id="introducir">
+  <h2>INTRODUCE CÓDIGO</h2>
+  <div class="barra-codigo">
+   <input id="codigo" placeholder="ESCRIBE TU CÓDIGO"
+    oninput="this.value=this.value.toUpperCase()"
+    onkeydown="if(event.key==='Enter')probarCodigo()">
+   <div class="badges">
+    <div class="numeroCromo" id="badgePendientes" onclick="abrirPendientes()">0</div>
+   </div>
+  </div>
+  <button onclick="probarCodigo()">PROBAR</button>
+ </div>
+
+ <div id="album" onclick="abrirAlbum()">
+  <h1>MI ÁLBUM</h1>
+  <div class="libro">
+   <div class="portada">
+    <div class="lateral izquierda">
+     <div class="figura f1"></div><div class="figura f2"></div>
+     <div class="figura f3"></div><div class="figura f4"></div>
+     <div class="figura f5"></div>
+    </div>
+    <div class="centro"></div>
+    <div class="lateral derecha">
+     <div class="figura f1"></div><div class="figura f2"></div>
+     <div class="figura f3"></div><div class="figura f4"></div>
+     <div class="figura f5"></div>
+    </div>
+   </div>
+  </div>
+  <div class="progreso" id="progreso">0%</div>
+ </div>
+</div>
+
+<div id="albumAbierto">
+ <button id="cerrarAlbum" onclick="cerrarAlbum()">×</button>
+ <div class="doblePagina">
+
+  <div class="hoja activa" id="hoja1">
+   <div class="pagina izquierda">
+    <div class="cromosPagina">
+     <div class="espacioCromo" onclick="pegarCromo(1)">
+      <img id="imagenPegada1" src="cromo.jpg" alt="Cromo 1">
+      <span class="avisoPegado" id="aviso1">!</span>
+     </div>
+     <div class="espacioCromo" onclick="pegarCromo(2)">
+      <img id="imagenPegada2" src="cromo2.jpg" alt="Cromo 2">
+      <span class="avisoPegado" id="aviso2">!</span>
+     </div>
+    </div>
+    <span class="numeroPagina">1</span>
+   </div>
+
+   <div class="pagina derecha">
+    <div class="cromosPagina">
+     <div class="espacioCromo" onclick="pegarCromo(3)">
+      <img id="imagenPegada3" src="cromo3.jpg" alt="Cromo 3">
+      <span class="avisoPegado" id="aviso3">!</span>
+     </div>
+     <div class="espacioCromo" onclick="pegarCromo(4)">
+      <img id="imagenPegada4" src="cromo4.jpg" alt="Cromo 4">
+      <span class="avisoPegado" id="aviso4">!</span>
+     </div>
+    </div>
+    <span class="numeroPagina">2</span>
+   </div>
+  </div>
+
+
+  <div class="hoja" id="hoja2">
+  <div class="pagina izquierda">
+    <div class="cromosPagina">
+
+     <div class="espacioCromo cuadroCromo5" onclick="pegarCromo(5)">
+  <img id="imagenPegada5" src="cromo5.jpg" alt="Cromo 5">
+  <span class="avisoPegado" id="aviso5">!</span>
+</div>
+
+      <div class="espacioCromo cuadroCromo6" onclick="pegarCromo(6)">
+        <img id="imagenPegada6" src="cromo6.jpg" alt="Cromo 6">
+        <span class="avisoPegado" id="aviso6">!</span>
+      </div>
+
+    </div>
+    <span class="numeroPagina">3</span>
+  </div>
+
+  <div class="pagina derecha">
+    <div class="cromosPagina">
+      <div class="espacioCromo"></div>
+      <div class="espacioCromo"></div>
+    </div>
+    <span class="numeroPagina">4</span>
+  </div>
+</div>
+
+  <button class="flechaPagina" id="flechaIzquierda" onclick="cambiarHoja(1)">←</button>
+  <button class="flechaPagina" id="flechaDerecha" onclick="cambiarHoja(2)">→</button>
+ </div>
+</div>
+
+<div id="ventanaCacao">
+ <div class="cajaCacao">
+  <h2>MIS CROMOS</h2>
+  <img id="imagenReclamar" src="cromo.jpg" alt="Cromo">
+  <button onclick="reclamarCromo()">RECLAMAR</button>
+  <button id="siguientePendiente" onclick="mostrarSiguientePendiente()">SIGUIENTE</button>
+  <button onclick="cerrarCacao()">CERRAR</button>
+ </div>
+</div>
+
+<div id="pestanaLogro">
+ <span class="cerrarLogro" onclick="cerrarLogro()">×</span>
+ <div class="contenedorLogro">
+  <img id="imagenLogro" src="cromo.jpg" alt="Cromo">
+  <div>
+   <h1>¡LOGRO!</h1>
+   <h2 id="textoLogro">¡PRIMER CROMO!</h2>
+  </div>
+ </div>
+</div>
+
+<script>
+const codigos={
+ 1:"R5TY-8KLP-2MNO",
+ 2:"R7KM-9PQL-3XVN",
+ 3:"C3MP-7XKR-9LQW",
+ 4:"C4VN-8PJT-6ZRM",
+ 5:"J8KP-5XRM-2VQT",
+ 6:"M6QP-8XKL-3VRT"
+};
+
+const imagenes={
+ 1:"cromo.jpg",
+ 2:"cromo2.jpg",
+ 3:"cromo3.jpg",
+ 4:"cromo4.jpg",
+ 5:"cromo5.jpg",
+ 6:"cromo6.jpg"
+};
+
+let actual=0;
+let pendientesParaReclamar=[];
+
+function usado(n){
+ return localStorage.getItem("codigo"+n+"Usado")==="true";
+}
+
+function reclamado(n){
+ return localStorage.getItem("cromo"+n+"Reclamado")==="true";
+}
+
+function pegado(n){
+ return localStorage.getItem("cromo"+n+"Pegado")==="true";
+}
+
+function actualizarPantalla(){
+ let pendientes=0;
+ for(let n=1;n<=6;n++){
+  if(usado(n)&&!reclamado(n))pendientes++;
+ }
+
+ const boton=document.getElementById("badgePendientes");
+ boton.textContent=pendientes;
+ boton.style.display=pendientes>0?"flex":"none";
+
+ const total=[1,2,3,4,5,6].filter(n=>pegado(n)).length;
+ document.getElementById("progreso").textContent=total+"%";
+
+ for(let n=1;n<=6;n++){
+  const imagen=document.getElementById("imagenPegada"+n);
+  const aviso=document.getElementById("aviso"+n);
+  if(imagen)imagen.style.display=pegado(n)?"block":"none";
+  if(aviso)aviso.style.display=pegado(n)?"none":"flex";
+ }
+}
+
+function probarCodigo(){
+ const valor=document.getElementById("codigo").value.trim().toUpperCase();
+ let encontrado=0;
+
+ for(let n=1;n<=6;n++){
+  if(valor===codigos[n])encontrado=n;
+ }
+
+ if(!encontrado){
+  alert("CÓDIGO NO VÁLIDO");
+  return;
+ }
+
+ if(usado(encontrado)){
+  alert("ESTE CÓDIGO YA FUE UTILIZADO");
+  return;
+ }
+
+ localStorage.setItem("codigo"+encontrado+"Usado","true");
+ document.getElementById("codigo").value="";
+ actualizarPantalla();
+ alert("¡DESBLOQUEASTE EL CROMO "+encontrado+"!");
+}
+
+function abrirAlbum(){
+ document.getElementById("albumAbierto").style.display="flex";
+}
+
+function cerrarAlbum(){
+ document.getElementById("albumAbierto").style.display="none";
+}
+
+function cambiarHoja(numero){
+ const pagina1=numero===1;
+ document.getElementById("hoja1").classList.toggle("activa",pagina1);
+ document.getElementById("hoja2").classList.toggle("activa",!pagina1);
+ document.getElementById("flechaIzquierda").style.display=pagina1?"none":"flex";
+ document.getElementById("flechaDerecha").style.display=pagina1?"flex":"none";
+}
+
+function abrirPendientes(){
+ pendientesParaReclamar=[];
+ for(let n=1;n<=6;n++){
+  if(usado(n)&&!reclamado(n))pendientesParaReclamar.push(n);
+ }
+
+ if(!pendientesParaReclamar.length)return;
+
+ actual=pendientesParaReclamar[0];
+ document.getElementById("imagenReclamar").src=imagenes[actual];
+ document.getElementById("siguientePendiente").style.display=
+ pendientesParaReclamar.length>1?"inline-block":"none";
+ document.getElementById("ventanaCacao").style.display="flex";
+}
+
+function mostrarSiguientePendiente(){
+ const siguiente=pendientesParaReclamar.find(n=>n>actual&&!reclamado(n));
+
+ if(siguiente){
+  actual=siguiente;
+  document.getElementById("imagenReclamar").src=imagenes[actual];
+  document.getElementById("siguientePendiente").style.display=
+  pendientesParaReclamar.filter(n=>!reclamado(n)).length>1?
+  "inline-block":"none";
+ }
+}
+
+function cerrarCacao(){
+ document.getElementById("ventanaCacao").style.display="none";
+ actual=0;
+}
+
+function reclamarCromo(){
+ if(!actual||!usado(actual)||reclamado(actual))return;
+
+ localStorage.setItem("cromo"+actual+"Reclamado","true");
+ document.getElementById("ventanaCacao").style.display="none";
+ document.getElementById("imagenLogro").src=imagenes[actual];
+
+ const nombres={
+  1:"¡PRIMER CROMO!",
+  2:"¡SEGUNDO CROMO!",
+  3:"¡TERCER CROMO!",
+  4:"¡CUARTO CROMO!",
+  5:"¡QUINTO CROMO!",
+  6:"¡SEXTO CROMO!"
+ };
+
+ document.getElementById("textoLogro").textContent=nombres[actual];
+ document.getElementById("pestanaLogro").style.display="flex";
+ actualizarPantalla();
+}
+
+function cerrarLogro(){
+ document.getElementById("pestanaLogro").style.display="none";
+ actual=0;
+ actualizarPantalla();
+}
+
+function pegarCromo(n){
+ if(!reclamado(n)){
+  alert("PRIMERO DEBES RECLAMAR EL CROMO "+n);
+  return;
+ }
+
+ if(pegado(n))return;
+
+ localStorage.setItem("cromo"+n+"Pegado","true");
+ actualizarPantalla();
+ alert("¡CROMO "+n+" PEGADO!");
+}
+
+setTimeout(()=>{
+ const inicio=document.querySelector(".champions");
+ inicio.classList.add("acercar");
+
+ setTimeout(()=>{
+  inicio.style.display="none";
+  document.getElementById("contenido").style.display="flex";
+ },1670);
+},4000);
+
+actualizarPantalla();
+</script>
+
+</body>
+</html>
